@@ -57,8 +57,9 @@ Installation is atomic per file, not a transaction spanning all configs.
 Native Windows support initially targets **local NTFS**. Other Windows
 filesystems, network shares, synchronized directories (including cloud-backed
 reparse points), and unusual case-sensitivity settings are not qualified. A
-fully written/flushed temporary file is published with `os.link` for immutable
-records; `os.replace` updates generated views. There is no unsafe copy/overwrite
+fully written and flushed temporary file is published with `os.rename` on Windows
+or `os.link` on POSIX for immutable records. Both refuse an existing destination.
+`os.replace` updates generated views. There is no unsafe copy/overwrite
 fallback if the filesystem refuses those operations. Cooperating helper readers
 take the same lock as writers. Sharing violations, lock contention, and I/O
 errors remain visible. This does not promise power-loss durability or defend

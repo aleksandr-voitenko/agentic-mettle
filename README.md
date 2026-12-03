@@ -508,9 +508,9 @@ pilot. Symlinks, junctions, reparse points, traversal, and Windows filename
 aliases are rejected in managed Windows paths. New IDs cannot differ only by
 case. Windows rejects ambiguous or nonportable archives visibly; existing
 POSIX-only histories remain readable on POSIX and are never silently renamed.
-Immutable publication still uses a fully written temporary file plus
-`os.link`; generated views use `os.replace`. Unsupported hard links or filesystem
-errors stop the operation, with no overwrite fallback. See
+For immutable files, Mettle publishes a fully written temporary file with
+`os.rename` on Windows and `os.link` on POSIX. Both refuse an existing
+destination. Generated views use `os.replace`. Filesystem errors stop publication. See
 [recovery and storage boundaries](SECURITY.md#filesystem-and-retention).
 
 Codex Windows hooks can use the session's PowerShell or fall back to CMD. The

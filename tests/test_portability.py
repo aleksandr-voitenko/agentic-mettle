@@ -428,17 +428,19 @@ class PortabilityTest(unittest.TestCase):
     def test_immutable_atomic_publication_and_no_unsafe_fallback(self):
         path = self.root / "immutable.md"
         data = "Full café 日本\n"
-        real_link = os.link
-        def inspect_link(source, destination):
+        operation = "rename" if os.name == "nt" else "link"
+        publish = getattr(os, operation)
+        def inspect_publish(source, destination):
             self.assertFalse(path.exists())
             self.assertEqual(Path(source).read_bytes(), data.encode())
-            real_link(source, destination)
-        with mock.patch("mettle.os.link", side_effect=inspect_link):
+            publish(source, destination)
+        with mock.patch.object(os, operation, side_effect=inspect_publish) as observed:
             m.write_atomic(path, data, exclusive=True)
+            observed.assert_called_once()
         with self.assertRaises(FileExistsError):
             m.write_atomic(path, "must not overwrite", exclusive=True)
         self.assertEqual(path.read_bytes(), data.encode())
-        with mock.patch("mettle.os.link", side_effect=OSError(errno.ENOTSUP, "Hard links unavailable")), self.assertRaises(OSError):
+        with mock.patch.object(os, operation, side_effect=OSError(errno.ENOTSUP, "Publication unavailable")), self.assertRaises(OSError):
             m.write_atomic(self.root / "unsupported.md", data, exclusive=True)
         self.assertFalse((self.root / "unsupported.md").exists())
         self.assertEqual(list(self.root.glob(".mettle-*")), [])
