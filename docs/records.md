@@ -221,9 +221,9 @@ only reconstructible views/indexes, never moves or republishes accepted history,
 and does not relax canonical size, schema, link, lock, or path checks.
 
 On native Windows the initial supported storage target is local NTFS. Publication
-uses `os.link` to expose a complete file without replacing an accepted record;
-views use `os.replace`. An unsupported hard link, sharing violation, unreadable
-subtree, or lock error is visible and never triggers an overwrite fallback.
+uses `os.rename` on Windows and `os.link` on POSIX to expose a complete file
+without replacing an accepted record. Views use `os.replace`. Publication errors,
+sharing violations, unreadable subtrees, and lock errors surface to the caller.
 This is not a power-loss or hostile-concurrent-editor guarantee. Synchronized
 folders, network shares, and other Windows filesystems have not been verified.
 

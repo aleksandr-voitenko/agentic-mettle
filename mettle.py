@@ -133,11 +133,13 @@ def write_atomic(path: Path, text: str | bytes, *, exclusive: bool = False) -> N
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        if exclusive:
-            # Publishing a fully written file must not overwrite an accepted record.
-            os.link(temporary, path)
-        else:
+        if not exclusive:
             os.replace(temporary, path)
+        elif os.name == "nt":
+            # Windows rename refuses an existing destination. POSIX rename can overwrite it.
+            os.rename(temporary, path)
+        else:
+            os.link(temporary, path)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
